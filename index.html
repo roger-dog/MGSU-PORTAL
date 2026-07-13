@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MGSU Student Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .nepal-bg {
+      background: linear-gradient(rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.94)), 
+                  url('https://images.unsplash.com/photo-1544735716-392fe2489ffa?q=80&w=1000&auto=format&fit=crop');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+    .traditional-border { border: 6px double #f59e0b; }
+  </style>
+</head>
+<body class="nepal-bg min-h-screen text-slate-100 font-sans">
+
+  <!-- ================= STAGE 1: AUTHENTICATION SCREEN ================= -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-slate-900/95 text-white p-6 md:p-10 rounded-2xl shadow-2xl w-full max-w-md traditional-border text-center">
+      <div class="mb-6">
+        <div class="text-4xl mb-2">🙏</div>
+        <h1 class="text-2xl font-bold text-amber-400 tracking-wide">नमस्ते, हजुरलाई स्वागत छ!</h1>
+        <p class="text-sm text-gray-300 mt-1">MGSU ko Portal ma</p>
+        <p class="text-xs text-red-400 font-semibold uppercase mt-2 tracking-widest">Mizoram Gorkha Student Union</p>
+      </div>
+
+      <div class="flex bg-slate-800 rounded-lg p-1 mb-6 border border-slate-700">
+        <button id="loginTab" onclick="switchTab('login')" class="flex-1 py-2 text-sm font-bold rounded-md bg-amber-500 text-slate-950 transition">Log In</button>
+        <button id="signupTab" onclick="switchTab('signup')" class="flex-1 py-2 text-sm font-bold rounded-md text-gray-400 transition">Sign Up</button>
+      </div>
+
+      <div id="errorMessage" class="hidden bg-red-600/20 border border-red-500 text-red-400 text-xs py-2 px-3 rounded-lg mb-4 text-left font-medium"></div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+        <div class="text-left">
+          <label class="text-xs text-gray-400 font-semibold">Username / Profile Name:</label>
+          <input type="text" id="loginFullName" placeholder="e.g. Ram Thapa or Stylish Name" class="w-full p-3 mt-1 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-400" required>
+        </div>
+        <div class="text-left">
+          <label class="text-xs text-gray-400 font-semibold">Password:</label>
+          <input type="password" id="loginPass" placeholder="Password Halnuhos" class="w-full p-3 mt-1 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-400" required>
+        </div>
+        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3 rounded-lg text-sm uppercase tracking-wider transition">Portal Bhitra Januhos</button>
+      </form>
+
+      <!-- Signup Form -->
+      <form id="signupForm" onsubmit="handleSignup(event)" class="space-y-4 hidden">
+        <div class="text-left">
+          <label class="text-xs text-gray-400 font-semibold">Create Username / Profile Name*</label>
+          <input type="text" id="signupUser" placeholder="Can be any unique text/alias" class="w-full p-3 mt-1 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-400" required>
+        </div>
+        <div class="text-left">
+          <label class="text-xs text-gray-400 font-semibold">Password Setup:</label>
+          <input type="password" id="signupPass" placeholder="Create Password" class="w-full p-3 mt-1 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-400" required>
+        </div>
+        
+        <div class="flex items-center gap-2 pt-2 text-left">
+          <input type="checkbox" id="isOBMember" class="w-4 h-4 accent-amber-500 rounded">
+          <label for="isOBMember" class="text-xs text-amber-400 font-semibold cursor-pointer">I am an Office Bearer (OB) Member</label>
+        </div>
+        <div id="obCodeBox" class="hidden text-left animate-fade-in">
+          <label class="text-[11px] text-red-400 font-bold">Enter Secure OB Master Passcode:</label>
+          <input type="password" id="obPasscode" placeholder="Secret Token" class="w-full p-2 mt-1 rounded-lg bg-slate-800 border border-red-500/50 text-white text-xs focus:outline-none">
+        </div>
+
+        <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg text-sm uppercase tracking-wider transition">Sign Up & Register</button>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ================= STAGE 2: WELCOME POP-UP OVERLAY MODAL ================= -->
+  <div id="welcomeScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div class="bg-slate-900 border-2 border-amber-500 p-8 rounded-2xl shadow-2xl max-w-md w-full text-center space-y-6">
+      <div class="text-6xl animate-bounce">🎉</div>
+      <h2 class="text-3xl font-extrabold text-amber-400 tracking-wide">Welcome to MGSU Portal</h2>
+      <p class="text-sm text-gray-300 leading-relaxed">
+        Your unique credentials have been configured! To proceed securely to the social timeline, notices, and dashboard feed, please fill out the official enrolment form next.
+      </p>
+      <button onclick="goToFormStage()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3 rounded-xl text-sm uppercase tracking-widest transition shadow-lg">
+        Continue
+      </button>
+    </div>
+  </div>
+
+
+  <!-- ================= STAGE 3: MANDATORY REGISTRATION FORM ================= -->
+  <div id="enrolmentScreen" class="hidden min-h-screen flex items-center justify-center p-4 md:p-8">
+    <div class="bg-white text-slate-900 p-6 md:p-10 rounded-xl shadow-2xl w-full max-w-3xl border-[6px] double border-amber-500">
+      <div class="text-center border-b border-gray-300 pb-4 mb-6">
+        <h2 class="text-2xl font-extrabold text-blue-900 uppercase">Gorkha Student's Union</h2>
+        <p class="text-xs text-gray-600 font-bold">Aizawl, Mizoram | Motto: Education & Unity</p>
+        <div class="inline-block bg-blue-950 text-white text-xs font-bold px-4 py-1 rounded-full mt-2 uppercase tracking-wider">Enrolment Form - 2026 (Mandatory)</div>
+      </div>
+
+      <form onsubmit="handleEnrolmentSubmit(event)" class="space-y-6 text-sm">
+        
+        <!-- NEW REQUIREMENT: Verification Identity with Passport Photo Uploader -->
+        <div>
+          <h3 class="font-bold text-red-600 border-b pb-1 mb-3 uppercase text-xs tracking-wider">Verification Identity</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+            <div class="md:col-span-2 space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Official Student Full Name (As per College/ID Card)*</label>
+                <input type="text" id="formRealName" placeholder="e.g. Ram Kumar Thapa" class="w-full p-2.5 border border-gray-300 rounded bg-gray-50 focus:outline-blue-900 font-semibold" required>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Upload Passport Size Photo (JPG/PNG)*</label>
+                <input type="file" id="formPassportPhoto" accept="image/*" onchange="previewPassportInForm(event)" class="w-full p-2 border border-gray-300 rounded bg-gray-50 focus:outline-blue-900 text-xs text-gray-600" required>
+              </div>
+            </div>
+            <!-- Passport Preview Box inside Form -->
+            <div class="flex flex-col items-center justify-center border border-dashed border-gray-300 p-2 rounded h-32 bg-gray-50">
+              <img id="formPassportPreview" src="" class="hidden w-24 h-28 object-cover shadow rounded border border-gray-200">
+              <span id="formPassportPlaceholder" class="text-[11px] text-gray-400 text-center font-medium">Passport Photo Preview</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Personal Details -->
+        <div>
+          <h3 class="font-bold text-blue-900 border-b pb-1 mb-3 uppercase text-xs tracking-wider">Personal Details</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">1. Parents / Guardian Name :</label>
+              <input type="text" id="formParents" placeholder="Enter Parents Name" class="w-full p-2 border rounded bg-gray-50 focus:outline-blue-900" required>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">2. Gender / Age :</label>
+              <input type="text" id="formGenderAge" placeholder="e.g. Male / 20" class="w-full p-2 border rounded bg-gray-50 focus:outline-blue-900" required>
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-gray-600 mb-1">3. Contact No. / Email :</label>
+              <input type="text" id="formContact" placeholder="Enter Phone Number or Email" class="w-full p-2 border rounded bg-gray-50 focus:outline-blue-900" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- Academic Details -->
+        <div>
+          <h3 class="font-bold text-blue-900 border-b pb-1 mb-3 uppercase text-xs tracking-wider">Academic Details</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-gray-600 mb-1">1. College/University with State/UT :</label>
+              <input type="text" id="formCollege" placeholder="e.g. Mizoram University" class="w-full p-2 border rounded bg-gray-50 focus:outline-blue-900" required>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">2. Course/Programme & Deptt :</label>
+              <input type="text" id="formCourse" placeholder="e.g. B.Tech CSE" class="w-full p-2 border rounded bg-gray-50 focus:outline-blue-900" required>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">3. Student's ID / Roll No :</label>
+              <input type="text" id="formStudentID" placeholder="Enter ID or Roll Number" class="w-full p-2 border rounded bg-gray-50 focus:outline-blue-900" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- Technical Qualification -->
+        <div>
+          <h3 class="font-bold text-blue-900 border-b pb-1 mb-3 uppercase text-xs tracking-wider">Technical Qualification</h3>
+          <input type="text" id="formTech" placeholder="e.g. Basic Computer, Coding, Hardware Knowledge" class="w-full p-2 border rounded bg-gray-50 focus:outline-blue-900" required>
+        </div>
+
+        <!-- Areas of Interest -->
+        <div>
+          <h3 class="font-bold text-blue-900 border-b pb-1 mb-3 uppercase text-xs tracking-wider">Areas of Interest</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">1. Social Service / Environment / Education / Sports / Culture :</label>
+              <input type="text" id="formInterest" placeholder="Specify fields of interest" class="w-full p-2 border rounded bg-gray-50 focus:outline-blue-900" required>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">2. Skills & Talents / Remarks :</label>
+              <input type="text" id="formTalents" placeholder="e.g. Singing, Football, Event Management" class="w-full p-2 border rounded bg-gray-50 focus:outline-blue-900">
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full bg-blue-950 hover:bg-blue-900 text-white font-bold py-3 rounded-lg uppercase tracking-wider transition shadow-md">
+          Submit Details & Open Home Feed
+        </button>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ================= STAGE 4: MAIN FB-STYLE HOME FEED PORTAL ================= -->
+  <div id="portalScreen" class="hidden min-h-screen flex flex-col bg-slate-950/50">
+    <!-- TOP NAVBAR -->
+    <nav class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50 px-4 py-3 shadow">
+      <div class="max-w-6xl mx-auto flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="bg-amber-500 text-slate-950 font-bold px-2 py-0.5 rounded text-sm">MGSU</div>
+          <span class="text-xs md:text-sm font-bold text-amber-400 tracking-wider uppercase hidden sm:inline">Mizoram Gorkha Student Union</span>
+        </div>
+        <div class="flex items-center gap-4 md:gap-6 text-xs font-semibold text-gray-300">
+          <button onclick="toggleView('feed')" id="navFeedBtn" class="text-amber-400 border-b-2 border-amber-400 pb-1">Feed</button>
+          <button onclick="toggleView('obPanel')" id="navObBtn" class="hidden text-red-400 hover:text-red-300 animate-pulse font-bold bg-red-950/40 px-2 py-1 border border-red-800 rounded">🛡️ OB Registry Control</button>
+        </div>
+        <div class="flex items-center gap-3">
+          <!-- Dynamic Profile Image on Navbar -->
+          <img id="navProfilePic" src="" class="w-6 h-6 rounded-full border border-amber-400 hidden object-cover">
+          <span id="navUserBadge" class="text-xs font-bold text-amber-400 uppercase tracking-wide">User</span>
+          <button onclick="handleLogout()" class="bg-red-600 hover:bg-red-700 text-[10px] text-white font-bold px-2 py-1 rounded transition">Logout</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- MAIN TRIPLET AREA -->
+    <div id="mainFeedView" class="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-4 gap-6 p-4 md:p-6 flex-1">
+      
+      <!-- LEFT PROFILE CARD (Enriched with Passport Upload Image) -->
+      <div class="lg:col-span-1 space-y-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow text-center lg:text-left">
+          <h3 class="text-xs font-bold text-amber-400 uppercase mb-3 pb-1 border-b border-slate-800 text-left">Verified Member Info</h3>
+          
+          <!-- Dynamic Passport Image Holder -->
+          <div class="flex justify-center lg:justify-start mb-3">
+            <div class="w-24 h-28 bg-slate-950 border-2 border-slate-800 rounded shadow-inner overflow-hidden">
+              <img id="dashProfilePic" src="" class="w-full h-full object-cover">
+            </div>
+          </div>
+
+          <p id="dashName" class="text-sm font-bold text-white mb-0.5">Alias Name</p>
+          <p id="dashRealName" class="text-[11px] font-medium text-amber-500/80 italic mb-3">Official: Real Name</p>
+          
+          <div class="space-y-1.5 text-[11px] text-gray-400 text-left">
+            <p>🎓 University: <span id="dashCollege" class="text-slate-200"></span></p>
+            <p>💻 Tech Track: <span id="dashTech" class="text-slate-200"></span></p>
+            <p>⚽ Interest: <span id="dashInterest" class="text-slate-200"></span></p>
+          </div>
+          <span id="roleBadge" class="inline-block bg-blue-500/10 border border-blue-500/30 text-blue-400 font-bold px-2 py-0.5 rounded text-[9px] mt-3">● Portal Student Tier</span>
+        </div>
+      </div>
+
+      <!-- MIDDLE FEED WITH IMAGE ATTACHMENTS -->
+      <div class="lg:col-span-2 space-y-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow space-y-3">
+          <textarea id="postInput" rows="2" placeholder="Share notices, cultural event images, or documents with MGSU..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-xs focus:outline-none text-white resize-none"></textarea>
+          
+          <div id="imagePreviewContainer" class="hidden relative rounded-lg overflow-hidden max-h-48 bg-slate-950">
+            <img id="postImagePreview" src="" class="w-full h-full object-contain">
+            <button onclick="clearImageAttachment()" class="absolute top-2 right-2 bg-red-600 text-white rounded-full p-1 text-xs px-2 hover:bg-red-700">✕</button>
+          </div>
+
+          <div class="flex items-center justify-between border-t border-slate-800/80 pt-2">
+            <label class="bg-slate-800 hover:bg-slate-700 text-gray-300 font-semibold px-3 py-1.5 rounded text-[11px] cursor-pointer flex items-center gap-1">
+              🖼️ Attach Photo
+              <input type="file" id="postImageFile" accept="image/*" class="hidden" onchange="previewAttachedFile(event)">
+            </label>
+            <button onclick="addNewPost()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-5 py-1.5 rounded-lg text-xs uppercase tracking-wider shadow-md">Post Feed</button>
+          </div>
+        </div>
+
+        <div id="timelineFeed" class="space-y-4"></div>
+      </div>
+
+      <!-- RIGHT HAND SIDE: Help Desk Room -->
+      <div class="lg:col-span-1 space-y-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow space-y-3">
+          <h4 class="font-bold text-blue-400 text-xs uppercase tracking-wider">Private Help Desk Room</h4>
+          <p class="text-gray-400 text-[11px] leading-relaxed">Connect securely regarding event management, clearance, or union verification tickets.</p>
+          
+          <div id="helpChatBox" class="hidden border border-slate-800 rounded bg-slate-950 p-2 h-32 overflow-y-auto space-y-2 text-[10px]">
+            <p class="text-blue-400"><strong>[System]:</strong> Secure channel initialized. Type your query below.</p>
+          </div>
+          <textarea id="chatInput" placeholder="Type emergency message..." class="hidden w-full bg-slate-800 border text-[11px] rounded p-1 text-white resize-none"></textarea>
+          
+          <button id="helpActionBtn" onclick="openHelpDeskChannel()" class="w-full bg-blue-600 font-bold py-2 rounded-lg text-white text-[11px] hover:bg-blue-700 transition shadow">Open Live Ticket</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTENT WRAPPER 2: EXCLUSIVE OB DATA CONTROL REGISTRY VIEW -->
+    <div id="obRegistryView" class="hidden max-w-6xl mx-auto w-full p-4 md:p-6 flex-1">
+      <div class="bg-slate-900 border border-red-900/50 rounded-xl p-4 md:p-6 shadow">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+          <div>
+            <h2 class="text-xl font-bold text-red-400 uppercase tracking-wide">Secure Office Bearer Registry Control</h2>
+            <p class="text-xs text-gray-400">CONFIDENTIAL: Data access restricted strictly to verified MGSU OB Tier Members only.</p>
+          </div>
+          <div class="bg-red-950/80 border border-red-500/40 text-red-400 px-3 py-1 rounded text-xs font-bold">
+            Total Enrolled: <span id="totalStudentsCount">0</span> Members
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs text-gray-300">
+            <thead class="bg-slate-950 text-amber-400 uppercase font-bold text-[10px] tracking-wider border-b border-slate-800">
+              <tr>
+                <th class="p-3">Photo</th>
+                <th class="p-3">Official Full Name</th>
+                <th class="p-3">Alias Username</th>
+                <th class="p-3">College & Course</th>
+                <th class="p-3">Student ID/Roll</th>
+                <th class="p-3">Contact/Email</th>
+                <th class="p-3">Interests Track</th>
+              </tr>
+            </thead>
+            <tbody id="obStudentRecordsTable" class="divide-y divide-slate-800/60">
+              <!-- Dynamically injected rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ================= MASTER CONTROLLER LOGICAL ENGINE ================= -->
+  <script>
+    const MASTER_OB_CODE = "MGSU_OB_2026";
+    let attachedImageBase64 = "";
+    let formPassportBase64 = ""; // Variable to hold user passport base64 string safely
+
+    window.onload = function() {
+      if(!localStorage.getItem("mgsu_central_db")) {
+        localStorage.setItem("mgsu_central_db", JSON.stringify([]));
+      }
+
+      const loginState = localStorage.getItem("mgsu_logged_in");
+      const formState = localStorage.getItem("mgsu_form_submitted");
+
+      if (loginState === "true") {
+        if (formState === "true") {
+          showLayout('portalScreen');
+          loadDashboardRecords();
+          renderSystemFeed();
+        } else {
+          showLayout('welcomeScreen');
+        }
+      } else {
+        showLayout('authScreen');
+      }
+
+      document.getElementById('isOBMember').addEventListener('change', function(e) {
+        document.getElementById('obCodeBox').classList.toggle('hidden', !e.target.checked);
+      });
+    };
+
+    function showLayout(screenId) {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('welcomeScreen').classList.add('hidden');
+      document.getElementById('enrolmentScreen').classList.add('hidden');
+      document.getElementById('portalScreen').classList.add('hidden');
+      document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    function switchTab(type) {
+      document.getElementById('errorMessage').classList.add('hidden');
+      if (type === 'login') {
+        document.getElementById('loginTab').className = "flex-1 py-2 text-sm font-bold rounded-md bg-amber-500 text-slate-950 transition";
+        document.getElementById('signupTab').className = "flex-1 py-2 text-sm font-bold rounded-md text-gray-400 transition";
+        document.getElementById('loginForm').classList.remove('hidden');
+        document.getElementById('signupForm').classList.add('hidden');
+      } else {
+        document.getElementById('signupTab').className = "flex-1 py-2 text-sm font-bold rounded-md bg-amber-500 text-slate-950 transition";
+        document.getElementById('loginTab').className = "flex-1 py-2 text-sm font-bold rounded-md text-gray-400 transition";
+        document.getElementById('signupForm').classList.remove('hidden');
+        document.getElementById('loginForm').classList.add('hidden');
+      }
+    }
+
+    // Passport Photo Reader inside Registration Form
+    function previewPassportInForm(event) {
+      const file = event.target.files[0];
+      if(!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        formPassportBase64 = e.target.result;
+        const img = document.getElementById('formPassportPreview');
+        const placeholder = document.getElementById('formPassportPlaceholder');
+        img.src = formPassportBase64;
+        img.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleSignup(event) {
+      event.preventDefault();
+      const username = document.getElementById('signupUser').value.trim();
+      const pass = document.getElementById('signupPass').value;
+      const isOB = document.getElementById('isOBMember').checked;
+      const obCode = document.getElementById('obPasscode').value;
+
+      if(isOB && obCode !== MASTER_OB_CODE) {
+        const errBox = document.getElementById('errorMessage');
+        errBox.textContent = "❌ Invalid OB Master Passcode. Please confirm authorized rights.";
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      localStorage.setItem("saved_user_name", username);
+      localStorage.setItem("saved_user_password", pass);
+      localStorage.setItem("saved_user_role", isOB ? "OB_MEMBER" : "STUDENT");
+      localStorage.setItem("mgsu_logged_in", "true");
+      
+      showLayout('welcomeScreen');
+    }
+
+    function goToFormStage() {
+      showLayout('enrolmentScreen');
+    }
+
+    function handleEnrolmentSubmit(event) {
+      event.preventDefault();
+
+      if(!formPassportBase64) {
+        alert("Please upload your Passport Size Photo for identity matching profile files!");
+        return;
+      }
+      
+      const studentPayload = {
+        realName: document.getElementById('formRealName').value.trim(),
+        usernameAlias: localStorage.getItem("saved_user_name"),
+        passportPhoto: formPassportBase64, // Mapping photo base64 inside identity log packet
+        parents: document.getElementById('formParents').value.trim(),
+        genderAge: document.getElementById('formGenderAge').value.trim(),
+        contact: document.getElementById('formContact').value.trim(),
+        college: document.getElementById('formCollege').value.trim(),
+        course: document.getElementById('formCourse').value.trim(),
+        studentID: document.getElementById('formStudentID').value.trim(),
+        tech: document.getElementById('formTech').value.trim(),
+        interest: document.getElementById('formInterest').value.trim(),
+        talents: document.getElementById('formTalents').value.trim()
+      };
+
+      localStorage.setItem("user_personal_payload", JSON.stringify(studentPayload));
+      
+      let databaseArray = JSON.parse(localStorage.getItem("mgsu_central_db")) || [];
+      databaseArray.push(studentPayload);
+      localStorage.setItem("mgsu_central_db", JSON.stringify(databaseArray));
+
+      localStorage.setItem("mgsu_form_submitted", "true");
+      
+      showLayout('portalScreen');
+      loadDashboardRecords();
+      renderSystemFeed();
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const userField = document.getElementById('loginFullName').value.trim();
+      const passField = document.getElementById('loginPass').value;
+
+      const savedUser = localStorage.getItem("saved_user_name");
+      const savedPass = localStorage.getItem("saved_user_password");
+      const isFormSubmitted = localStorage.getItem("mgsu_form_submitted");
+      const errBox = document.getElementById('errorMessage');
+
+      if (userField === savedUser && passField === savedPass) {
+        localStorage.setItem("mgsu_logged_in", "true");
+        errBox.classList.add('hidden');
+        
+        if (isFormSubmitted === "true") {
+          showLayout('portalScreen');
+          loadDashboardRecords();
+          renderSystemFeed();
+        } else {
+          showLayout('welcomeScreen');
+        }
+      } else {
+        errBox.textContent = "❌ Tapaile haleko Naam athawa Password milena! Sahi credential halnuhos.";
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function loadDashboardRecords() {
+      const alias = localStorage.getItem("saved_user_name") || "Member";
+      const role = localStorage.getItem("saved_user_role") || "STUDENT";
+      
+      document.getElementById('navUserBadge').textContent = alias.toUpperCase();
+      document.getElementById('dashName').textContent = alias;
+      
+      const cachedPayload = JSON.parse(localStorage.getItem("user_personal_payload") || "{}");
+      document.getElementById('dashRealName').textContent = `Official Name: ${cachedPayload.realName || 'Not Logged'}`;
+      document.getElementById('dashCollege').textContent = cachedPayload.college || "N/A";
+      document.getElementById('dashTech').textContent = cachedPayload.tech || "N/A";
+      document.getElementById('dashInterest').textContent = cachedPayload.interest || "N/A";
+
+      // Automatically link form passport image to dynamic dashboard layouts
+      if(cachedPayload.passportPhoto) {
+        document.getElementById('dashProfilePic').src = cachedPayload.passportPhoto;
+        const navPic = document.getElementById('navProfilePic');
+        navPic.src = cachedPayload.passportPhoto;
+        navPic.classList.remove('hidden');
+      } else {
+        document.getElementById('dashProfilePic').src = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=150";
+      }
+
+      if(role === "OB_MEMBER") {
+        document.getElementById('navObBtn').classList.remove('hidden');
+        const rBadge = document.getElementById('roleBadge');
+        rBadge.textContent = "⭐ MGSU Executive OB Board";
+        rBadge.className = "inline-block bg-red-500/10 border border-red-500/30 text-red-400 font-bold px-2 py-0.5 rounded text-[9px] mt-3";
+      }
+      buildObRegistryView();
+    }
+
+    function toggleView(target) {
+      if(target === 'feed') {
+        document.getElementById('mainFeedView').classList.remove('hidden');
+        document.getElementById('obRegistryView').classList.add('hidden');
+        document.getElementById('navFeedBtn').className = "text-amber-400 border-b-2 border-amber-400 pb-1";
+        document.getElementById('navObBtn').className = "text-red-400 hover:text-red-300 font-bold bg-red-950/40 px-2 py-1 border border-red-800 rounded";
+      } else {
+        document.getElementById('mainFeedView').classList.add('hidden');
+        document.getElementById('obRegistryView').classList.remove('hidden');
+        document.getElementById('navObBtn').className = "text-red-400 border-b-2 border-red-400 pb-1 font-bold bg-red-950/20 px-2 py-1";
+        document.getElementById('navFeedBtn').className = "text-gray-400 hover:text-white pb-1";
+        buildObRegistryView();
+      }
+    }
+
+    function buildObRegistryView() {
+      const db = JSON.parse(localStorage.getItem("mgsu_central_db")) || [];
+      document.getElementById('totalStudentsCount').textContent = db.length;
+      
+      const tbody = document.getElementById('obStudentRecordsTable');
+      tbody.innerHTML = "";
+
+      if(db.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-gray-500 italic">No students registered in storage index yet.</td></tr>`;
+        return;
+      }
+
+      db.forEach(item => {
+        const row = document.createElement('tr');
+        row.className = "hover:bg-slate-800/40 transition border-b border-slate-800/40";
+        
+        let photoCell = item.passportPhoto ? `<img src="${item.passportPhoto}" class="w-10 h-12 object-cover border border-slate-700 rounded shadow">` : `<div class="w-10 h-12 bg-slate-800 rounded flex items-center justify-center text-[9px] text-gray-500">No Img</div>`;
+
+        row.innerHTML = `
+          <td class="p-3">${photoCell}</td>
+          <td class="p-3 font-bold text-white">${item.realName}</td>
+          <td class="p-3 text-amber-400 font-mono">${item.usernameAlias}</td>
+          <td class="p-3 font-medium">${item.college}<br><span class="text-gray-400 text-[10px]">${item.course}</span></td>
+          <td class="p-3 text-gray-400 font-mono">${item.studentID}</td>
+          <td class="p-3 text-slate-300">${item.contact}</td>
+          <td class="p-3 text-gray-400 max-w-xs truncate">${item.interest}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function previewAttachedFile(event) {
+      const file = event.target.files[0];
+      if(!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        attachedImageBase64 = e.target.result;
+        document.getElementById('postImagePreview').src = attachedImageBase64;
+        document.getElementById('imagePreviewContainer').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearImageAttachment() {
+      attachedImageBase64 = "";
+      document.getElementById('postImagePreview').src = "";
+      document.getElementById('imagePreviewContainer').classList.add('hidden');
+      document.getElementById('postImageFile').value = "";
+    }
+
+    function renderSystemFeed() {
+      const feed = document.getElementById('timelineFeed');
+      feed.innerHTML = `
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow space-y-2">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+            <span class="text-xs font-bold text-red-400 uppercase tracking-wide">MGSU Executive Broadcast Notice</span>
+            <span class="text-[10px] text-gray-500">Official Release</span>
+          </div>
+          <p class="text-xs text-gray-300 leading-relaxed">Attention Students! Official database management trackers are now successfully operational. Profile handles are now actively isolated from registry document arrays to protect verification identity.</p>
+        </div>
+      `;
+    }
+
+    function addNewPost() {
+      const text = document.getElementById('postInput').value.trim();
+      if(!text && !attachedImageBase64) return alert('Please input content asset parameters to post!');
+
+      const feed = document.getElementById('timelineFeed');
+      const author = localStorage.getItem("saved_user_name") || "anonymous";
+      
+      const card = document.createElement('div');
+      card.className = "bg-slate-900 border border-slate-800 rounded-xl p-4 shadow space-y-3";
+      
+      let visualImgBlock = attachedImageBase64 ? `<div class="rounded-lg overflow-hidden border border-slate-800 bg-black"><img src="${attachedImageBase64}" class="w-full h-auto max-h-64 object-cover"></div>` : '';
+      
+      card.innerHTML = `
+        <div class="flex items-center gap-2 border-b border-slate-800/60 pb-2">
+          <div class="w-7 h-7 rounded-full bg-amber-500 text-slate-950 flex items-center justify-center font-bold text-xs uppercase">${author[0]}</div>
+          <div>
+            <h4 class="text-xs font-bold text-white uppercase tracking-wide">${author}</h4>
+            <p class="text-[9px] text-gray-500">Just Now • Community Member</p>
+          </div>
+        </div>
+        <p class="text-xs text-gray-200 leading-relaxed">${text}</p>
+        ${visualImgBlock}
+        <div class="flex items-center gap-4 pt-1 text-gray-400 text-[11px] border-t border-slate-800/40">
+          <button onclick="this.classList.toggle('text-blue-400'); this.innerText = this.classList.contains('text-blue-400')?'👍 Liked':'👍 Like';" class="hover:text-white">👍 Like</button>
+          <button onclick="this.parentElement.nextElementSibling.classList.toggle('hidden')" class="hover:text-white">💬 Comment</button>
+        </div>
+        <div class="hidden space-y-2 bg-slate-950/40 p-2 rounded-lg border border-slate-800/40">
+          <input type="text" placeholder="Write comment response..." class="w-full bg-slate-800 text-[11px] text-white rounded p-1 border border-slate-700 outline-none" onkeydown="if(event.key === 'Enter' && this.value.trim()) { let p = document.createElement('p'); p.className='text-[10px] text-gray-300'; p.innerHTML = '<strong>' + '${author}' + ':</strong> ' + this.value; this.parentElement.insertBefore(p, this); this.value=''; }">
+        </div>
+      `;
+      
+      feed.insertBefore(card, feed.firstChild);
+      document.getElementById('postInput').value = '';
+      clearImageAttachment();
+    }
+
+    function openHelpDeskChannel() {
+      document.getElementById('helpChatBox').classList.remove('hidden');
+      document.getElementById('chatInput').classList.remove('hidden');
+      const btn = document.getElementById('helpActionBtn');
+      btn.textContent = "Send Message";
+      btn.onclick = function() {
+        const input = document.getElementById('chatInput');
+        if(!input.value.trim()) return;
+        const box = document.getElementById('helpChatBox');
+        const p = document.createElement('p');
+        p.className = "text-gray-300";
+        p.innerHTML = `<strong>You:</strong> ${input.value.trim()}`;
+        box.appendChild(p);
+        box.scrollTop = box.scrollHeight;
+        input.value = "";
+      };
+    }
+
+    function handleLogout() {
+      localStorage.removeItem("mgsu_logged_in");
+      showLayout('authScreen');
+      switchTab('login');
+      toggleView('feed');
+      // Reset form photo buffers
+      formPassportBase64 = "";
+      document.getElementById('formPassportPreview').classList.add('hidden');
+      document.getElementById('formPassportPlaceholder').classList.remove('hidden');
+      document.getElementById('formPassportPhoto').value = "";
+    }
+  </script>
+</body>
+</html>
